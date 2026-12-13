@@ -15,10 +15,19 @@ INSTALLATION :
   (application non signée) : clique sur "Informations complémentaires" puis "Exécuter quand même".
 - Nécessite Windows 10/11. Aucune connexion internet requise.
 
+NOUVEAUTÉS v2 :
+- Contrôles corrigés (clavier ET souris)
+- Armes : pistolet, mitraillette, fusil (clic gauche pour tirer)
+- Bâtiments visitables : Armurerie, Concession, Appartement (portes cyan)
+- Argent : missions récompensées, achats d'armes et de voitures
+- Sauvegarde automatique de ta progression
+
 CONTRÔLES :
 ZQSD / WASD / Flèches : se déplacer / conduire
-Souris : caméra        |  Maj : sprint   |  Espace : frein à main
-E : monter dans une voiture / démarrer une mission
+Souris : caméra        |  Clic gauche : tirer        |  Maj : sprint
+1-4 : changer d'arme (ou acheter en boutique)
+Espace : frein à main
+E : voiture / portes / missions
 M : carte interactive (clic = GPS)   |  Échap : pause
 
 Bon jeu ! 🗼🚗
