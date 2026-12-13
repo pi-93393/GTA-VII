@@ -63,3 +63,9 @@ Le bouton "Cliquer pour jouer" ne faisait rien : un fichier utilitaire
 absent, ce qui faisait echouer tout le script du jeu silencieusement.
 Ce fichier est maintenant inclus dans l'exe. Relance GTA-VII-Paris-win_x64.exe,
 le jeu doit demarrer normalement.
+
+DEPANNAGE : je vois la page orange "Neutralinojs" au lieu du jeu
+Cette page s'affiche quand l'exe ne trouve pas resources.neu dans le
+MEME dossier que lui. Verifie que les deux fichiers sont cotes a cote.
+Le plus simple : telecharge GTA-VII-Paris.zip (tout est dedans),
+clic droit -> "Extraire tout", puis double-clique sur l'exe.
