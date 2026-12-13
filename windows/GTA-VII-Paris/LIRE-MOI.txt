@@ -15,6 +15,15 @@ INSTALLATION :
   (application non signée) : clique sur "Informations complémentaires" puis "Exécuter quand même".
 - Nécessite Windows 10/11. Aucune connexion internet requise.
 
+NOUVEAUTÉS v3 :
+- VRAIS bâtiments parisiens : façades briques/balcons/verre, toits mansardés, auvents
+- 5 intérieurs accessibles : Armurerie, Concession, Appartement, HÔPITAL et BANQUE
+- Braquage de la Banque de France : nouvelle mission (coffre + fuite)
+- 8 armes : poings, couteau, batte, pistolet, fusil à pompe, mitraillette, sniper, GRENADES
+- GPS automatique de mission avec distance en temps réel
+- Caméra qui ne traverse plus les murs, éclairage intérieur corrigé
+- Piétons qui paniquent, collisions entre voitures
+
 NOUVEAUTÉS v2 :
 - Contrôles corrigés (clavier ET souris)
 - Armes : pistolet, mitraillette, fusil (clic gauche pour tirer)
@@ -25,7 +34,7 @@ NOUVEAUTÉS v2 :
 CONTRÔLES :
 ZQSD / WASD / Flèches : se déplacer / conduire
 Souris : caméra        |  Clic gauche : tirer        |  Maj : sprint
-1-4 : changer d'arme (ou acheter en boutique)
+1-8 : changer d'arme (ou acheter en boutique)
 Espace : frein à main
 E : voiture / portes / missions
 M : carte interactive (clic = GPS)   |  Échap : pause
