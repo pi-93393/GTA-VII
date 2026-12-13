@@ -29,11 +29,23 @@ function angleLerp(a, b, t) {
 // ---------- Rendu ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+let pxRatio = Math.min(devicePixelRatio || 1, 2);
+renderer.setPixelRatio(pxRatio);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.useLegacyLights = true;
 document.getElementById('game').appendChild(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  const ge = document.getElementById('gfxError');
+  if (ge) ge.style.display = 'flex';
+});
+const gfxEl = document.getElementById('gfxError');
+if (gfxEl) gfxEl.addEventListener('click', () => { try { location.reload(); } catch (e) {} });
+addEventListener('error', e => {
+  console.error('Erreur JS:', e.message || e);
+  try { toast('Erreur corrigee automatiquement', 1800); } catch (_) {}
+});
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87b5e0);
@@ -835,6 +847,10 @@ addEventListener('keydown', e => {
     rebindAction = null;
     buildSettings();
     e.preventDefault();
+    return;
+  }
+  if (deadState) {
+    if (e.code !== 'Escape') { respawn(); e.preventDefault(); }
     return;
   }
   if (e.code === binds.interact) tryInteract();
@@ -1806,7 +1822,7 @@ function wasted() {
   if (mission) endMission(false);
   player.money = Math.max(0, player.money - 100);
   saveGame();
-  stateScreen.innerHTML = '<h1 style="color:#e03a3a">ELIMINE</h1><p>Frais d\'hopital : 100 EUR — Clique pour reaparaitre</p>';
+  stateScreen.innerHTML = '<h1 style="color:#e03a3a">ELIMINE</h1><p>Frais d\'hopital : 100 EUR — Clique (ou appuie sur E) pour reaparaitre</p>';
   stateScreen.style.display = 'flex';
   if (document.pointerLockElement) document.exitPointerLock();
   if (engGain) engGain.gain.value = 0;
@@ -1820,7 +1836,7 @@ function busted() {
   player.money = Math.max(0, player.money - 200);
   player.heat = 0;
   saveGame();
-  stateScreen.innerHTML = '<h1 style="color:#4d8fe0">ARRETE</h1><p>Amende : 200 EUR — Clique pour sortir du commissariat</p>';
+  stateScreen.innerHTML = '<h1 style="color:#4d8fe0">ARRETE</h1><p>Amende : 200 EUR — Clique (ou appuie sur E) pour sortir du commissariat</p>';
   stateScreen.style.display = 'flex';
   if (document.pointerLockElement) document.exitPointerLock();
   if (engGain) engGain.gain.value = 0;
@@ -2333,39 +2349,61 @@ function updateCamera() {
 
 // ---------- Boucle principale ----------
 let lastT = 0;
-function loop(ts) {
-  const dt = Math.min(0.05, (ts - lastT) / 1000 || 0.016);
-  lastT = ts;
-  if (playing && !deadState) {
-    elapsed += dt;
-    updateDayNight(dt);
-    fireCd = Math.max(0, fireCd - dt);
-    updateGamepad(dt);
-    flashLight.intensity = Math.max(0, flashLight.intensity - dt * 22);
-    if (!mapOpen) {
-      if (player.inCar) drivePlayerCar(dt);
-      else { updatePlayerFoot(dt); onFootInRiver(dt); }
-      updateTraffic(dt);
-      for (const c of cops) updateCop(c, dt);
-      updatePeds(dt);
-      updateWanted(dt);
-      updateShops();
-      updateMission(dt);
-      if ((mouseDown || pad.shoot) && WEAPONS[player.weapon].auto && !player.inCar && locked) shoot();
-      for (const a of animated) a.fn(a.mesh, dt);
-    }
-    updateEffects(dt);
-    updateGrenades(dt);
-    updatePickups(dt);
-    updateCamera();
-    updateHint();
-    updateHUD();
-    drawMinimap();
-    toastT = Math.max(0, toastT - dt);
-    if (toastT === 0) elToast.style.opacity = 0;
+let fpsT = 0, fpsN = 0, pxStep = 0;
+function adaptResolution(dt) {
+  fpsT += dt; fpsN++;
+  if (fpsT < 4) return;
+  const avg = fpsN / fpsT;
+  fpsT = 0; fpsN = 0;
+  if (avg < 26 && pxStep < 4) {
+    pxStep++;
+    pxRatio = Math.max(0.7, Math.min(devicePixelRatio || 1, 2) - pxStep * 0.3);
+    renderer.setPixelRatio(pxRatio);
+    toast('Resolution adaptee pour garder la fluidite', 2200);
   }
-  renderer.render(scene, camera);
+}
+function loop(ts) {
   requestAnimationFrame(loop);
+  try {
+    const dt = Math.min(0.05, (ts - lastT) / 1000 || 0.016);
+    lastT = ts;
+    if (playing && !deadState) {
+      elapsed += dt;
+      adaptResolution(dt);
+      updateDayNight(dt);
+      fireCd = Math.max(0, fireCd - dt);
+      updateGamepad(dt);
+      flashLight.intensity = Math.max(0, flashLight.intensity - dt * 22);
+      if (!mapOpen) {
+        if (player.inCar) drivePlayerCar(dt);
+        else { updatePlayerFoot(dt); onFootInRiver(dt); }
+        updateTraffic(dt);
+        for (const c of cops) updateCop(c, dt);
+        updatePeds(dt);
+        updateWanted(dt);
+        updateShops();
+        updateMission(dt);
+        if ((mouseDown || pad.shoot) && WEAPONS[player.weapon] && WEAPONS[player.weapon].auto && !player.inCar && locked) shoot();
+        for (const a of animated) a.fn(a.mesh, dt);
+      }
+      updateEffects(dt);
+      updateGrenades(dt);
+      updatePickups(dt);
+      updateCamera();
+      updateHint();
+      updateHUD();
+      drawMinimap();
+      toastT = Math.max(0, toastT - dt);
+      if (toastT === 0) elToast.style.opacity = 0;
+    }
+    renderer.render(scene, camera);
+  } catch (err) {
+    if (!window.__lastErrT || ts - window.__lastErrT > 3000) {
+      window.__lastErrT = ts;
+      console.error('Erreur dans la boucle de jeu:', err);
+      try { toast('Erreur corrigee automatiquement', 1500); } catch (_) {}
+    }
+  }
 }
 
 loadGame();

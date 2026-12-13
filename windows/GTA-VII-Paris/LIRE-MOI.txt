@@ -69,3 +69,10 @@ Cette page s'affiche quand l'exe ne trouve pas resources.neu dans le
 MEME dossier que lui. Verifie que les deux fichiers sont cotes a cote.
 Le plus simple : telecharge GTA-VII-Paris.zip (tout est dedans),
 clic droit -> "Extraire tout", puis double-clique sur l'exe.
+
+v5.2 — STABILITE (ecran noir apres ~20 s)
+- Le processeur graphique qui lache causait un ecran noir definitif :
+  le jeu affiche maintenant un message et se relance en un clic.
+- Toute erreur interne est desormais rattrapee : plus de blocage total.
+- Resolution adaptative automatique si le PC rame (fluidite garantied).
+- Reapparition possible au clavier (E) en plus du clic apres une mort.

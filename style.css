@@ -91,6 +91,15 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font
 
 #weapon { font-size: 16px; font-weight: 700; color: #e8ecf4; margin-top: 4px; }
 
+#gfxError {
+  position: fixed; inset: 0; z-index: 40; display: none;
+  flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; cursor: pointer;
+  background: rgba(5,8,14,.94); color: #fff;
+}
+#gfxError h1 { font-size: 54px; font-weight: 900; font-style: italic; color: #e0a03a; }
+#gfxError p { color: #cfd6e4; margin-top: 12px; font-size: 18px; line-height: 1.7; }
+
 #crosshair {
   position: absolute; top: 50%; left: 50%; width: 6px; height: 6px;
   transform: translate(-50%, -50%); border-radius: 50%;
