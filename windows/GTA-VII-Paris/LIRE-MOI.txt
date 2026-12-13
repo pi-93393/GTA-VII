@@ -56,3 +56,10 @@ E : voiture / portes / missions   |   G : braquer un passant
 M : carte interactive (clic = GPS)   |  Échap : pause
 
 Bon jeu ! 🗼🚗
+
+v5.1 — CORRECTIF DEMARRAGE (important)
+Le bouton "Cliquer pour jouer" ne faisait rien : un fichier utilitaire
+(utils/BufferGeometryUtils.js) requis par le chargeur de modeles 3D etait
+absent, ce qui faisait echouer tout le script du jeu silencieusement.
+Ce fichier est maintenant inclus dans l'exe. Relance GTA-VII-Paris-win_x64.exe,
+le jeu doit demarrer normalement.
