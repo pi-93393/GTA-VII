@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from './lib/GLTFLoader.js';
 
 /* ============================================================
    GTA VII — PARIS  (v2 : armes, interieurs, sauvegarde)
@@ -122,6 +123,7 @@ const facadeTex = loadTex('lib/textures/facade.jpg', 1.5, 3);
 const zincTex = loadTex('lib/textures/zinc.jpg', 3, 1);
 const asphaltTex = loadTex('lib/textures/asphalt.jpg', 90, 90);
 const pavementTex = loadTex('lib/textures/pavement.jpg', 24, 24);
+const waterTex = loadTex('lib/textures/water.jpg', 26, 2);
 
 // ---------- Sol ----------
 const ground = new THREE.Mesh(
@@ -143,7 +145,7 @@ scene.add(asphalt);
 
 const water = new THREE.Mesh(
   new THREE.PlaneGeometry((N - 1) * CELL + RW, RIVER_Z2 - RIVER_Z1 + 10),
-  new THREE.MeshLambertMaterial({ color: 0x1d4e6b })
+  new THREE.MeshLambertMaterial({ color: 0xffffff, map: waterTex })
 );
 water.rotation.x = -Math.PI / 2;
 water.position.set(0, -1.4, (RIVER_Z1 + RIVER_Z2) / 2);
@@ -659,6 +661,40 @@ for (let i = 0; i < 18; i++) {
 }
 spawnCar(rp(5) + 4, rp(7) - 14, 0, 'parked');
 
+// ---------- Modeles 3D reels (open source, licences CC) ----------
+const carModels = {};
+const loader3D = new GLTFLoader();
+for (const [key, path] of [['sport', 'lib/models/ToyCar.glb'], ['van', 'lib/models/CesiumMilkTruck.glb']]) {
+  try {
+    loader3D.load(path, gltf => { carModels[key] = gltf.scene; }, undefined, () => {});
+  } catch (e) {}
+}
+function attachModel(c, key, len) {
+  const src = carModels[key];
+  if (!src || !c.mesh || c.mesh.userData.modelAttached) return false;
+  c.mesh.userData.modelAttached = true;
+  for (const ch of [...c.mesh.children]) ch.visible = false;
+  const m = src.clone(true);
+  const bb = new THREE.Box3().setFromObject(m);
+  const size = bb.getSize(new THREE.Vector3());
+  const s = len / (size.z || size.x || 4);
+  m.scale.setScalar(s);
+  const bb2 = new THREE.Box3().setFromObject(m);
+  const center = bb2.getCenter(new THREE.Vector3());
+  m.position.set(-center.x, -bb2.min.y, -center.z);
+  const holder = new THREE.Group();
+  holder.add(m);
+  holder.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  c.mesh.add(holder);
+  return true;
+}
+setTimeout(() => {
+  for (const [x, z, key, len] of [[-148, 214, 'sport', 4.4], [80, -242, 'van', 4.8], [222, 14, 'sport', 4.4]]) {
+    const pc = spawnCar(x, z, rand(0, Math.PI * 2), 'parked');
+    attachModel(pc, key, len);
+  }
+}, 4000);
+
 // ---------- Pietons ----------
 const peds = [];
 {
@@ -725,11 +761,85 @@ const WEAPONS = {
 // ---------- Entrees ----------
 const keys = {};
 let mouseDown = false;
+
+// ---------- Touches configurables ----------
+const DEFAULT_BINDS = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', sprint: 'ShiftLeft', handbrake: 'Space', interact: 'KeyE', rob: 'KeyG', map: 'KeyM' };
+let binds = { ...DEFAULT_BINDS };
+try {
+  const savedBinds = JSON.parse(localStorage.getItem('gtavii-binds'));
+  if (savedBinds) for (const k in DEFAULT_BINDS) if (typeof savedBinds[k] === 'string') binds[k] = savedBinds[k];
+} catch (e) {}
+function saveBinds() { try { localStorage.setItem('gtavii-binds', JSON.stringify(binds)); } catch (e) {} }
+function keyLabel(code) {
+  const map = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'ESPACE', ShiftLeft: 'MAJ G', ShiftRight: 'MAJ D', ControlLeft: 'CTRL G', Escape: 'ECHAP' };
+  if (map[code]) return map[code];
+  return code.replace('Key', '').replace('Digit', '').toUpperCase();
+}
+let rebindAction = null;
+let cheatMode = false, cheatBuf = '';
+
+// ---------- Manette (DualShock 4 / DualSense / Xbox) ----------
+const pad = { fwd: 0, str: 0, steer: 0, thr: 0, lookX: 0, lookY: 0, shoot: false, sprint: false, hand: false };
+const padPrev = {};
+addEventListener('gamepadconnected', () => toast('Manette connectee !', 2000));
+function updateGamepad(dt) {
+  pad.fwd = pad.str = pad.steer = pad.thr = pad.lookX = pad.lookY = 0;
+  pad.shoot = pad.sprint = pad.hand = false;
+  if (!navigator.getGamepads) return;
+  let gp = null;
+  for (const g of navigator.getGamepads()) { if (g && g.connected) { gp = g; break; } }
+  if (!gp) return;
+  const dz = v => (Math.abs(v) < 0.18 ? 0 : v);
+  pad.str = dz(gp.axes[0] || 0);
+  pad.fwd = -dz(gp.axes[1] || 0);
+  pad.lookX = dz(gp.axes[2] || 0);
+  pad.lookY = dz(gp.axes[3] || 0);
+  const btn = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+  const pressed = i => btn(i) && !padPrev[i];
+  if (btn(7)) { if (player.inCar) pad.thr = 1; else pad.shoot = true; }
+  if (btn(6)) { if (player.inCar) pad.thr = -1; else pad.sprint = true; }
+  pad.hand = btn(1);
+  if (Math.abs(pad.lookX) > 0.01 || Math.abs(pad.lookY) > 0.01) {
+    camYaw -= pad.lookX * 2.6 * dt;
+    camPitch = clamp(camPitch + pad.lookY * 1.8 * dt, -0.1, 1.15);
+  }
+  if (pad.shoot && !padPrev.shoot) shoot();
+  if (pressed(0)) tryInteract();
+  if (pressed(2)) robPed();
+  if (pressed(3)) toggleMap();
+  if (btn(9) && !padPrev[9] && document.pointerLockElement) document.exitPointerLock();
+  if (pressed(5) || pressed(4)) {
+    const owned = ['fists', 'knife', 'bat', 'pistol', 'shotgun', 'smg', 'sniper', 'grenade'].filter(w => player.weapons[w]);
+    if (owned.length) {
+      const i = owned.indexOf(player.weapon);
+      player.weapon = owned[(i + (pressed(5) ? 1 : owned.length - 1)) % owned.length];
+      beep(520, 0, 0.05, 0.05);
+    }
+  }
+  for (const k in padPrev) padPrev[k] = false;
+  for (let i = 0; i < gp.buttons.length; i++) if (gp.buttons[i].pressed) padPrev[i] = true;
+  padPrev.shoot = pad.shoot;
+}
+
 addEventListener('keydown', e => {
   keys[e.code] = true;
-  if (e.code === 'KeyE') tryInteract();
-  if (e.code === 'KeyM') toggleMap();
-  if (e.code === 'KeyG') robPed();
+  cheatBuf = (cheatBuf + (e.key || '')).slice(-8).toLowerCase();
+  if (cheatBuf.endsWith('gta7')) {
+    cheatMode = !cheatMode;
+    cheatBuf = '';
+    if (cheatMode) toast('MODE TRICHE : argent, munitions et vie illimites !', 3000);
+    else toast('Mode triche desactive.', 2000);
+  }
+  if (rebindAction) {
+    if (e.code !== 'Escape') { binds[rebindAction] = e.code; saveBinds(); }
+    rebindAction = null;
+    buildSettings();
+    e.preventDefault();
+    return;
+  }
+  if (e.code === binds.interact) tryInteract();
+  if (e.code === binds.map) toggleMap();
+  if (e.code === binds.rob) robPed();
   if (e.code === 'Digit1') digitAction(1);
   if (e.code === 'Digit2') digitAction(2);
   if (e.code === 'Digit3') digitAction(3);
@@ -769,6 +879,54 @@ document.getElementById('playBtn').addEventListener('click', () => {
   renderer.domElement.requestPointerLock();
 });
 pauseScreen.addEventListener('click', () => { if (playing) renderer.domElement.requestPointerLock(); });
+const BIND_LABELS = { forward: 'Avancer', back: 'Reculer', left: 'Aller a gauche', right: 'Aller a droite', sprint: 'Sprint', handbrake: 'Frein a main', interact: 'Interagir (portes, voiture, missions)', rob: 'Braquer un passant', map: 'Carte' };
+const settingsPanel = document.getElementById('settingsPanel');
+function buildSettings() {
+  if (!settingsPanel) return;
+  settingsPanel.innerHTML = '';
+  const title = document.createElement('div');
+  title.className = 'set-title';
+  title.textContent = 'REGLAGES — clique sur une touche pour la changer (ECHAP pour annuler)';
+  settingsPanel.appendChild(title);
+  for (const k in BIND_LABELS) {
+    const row = document.createElement('div');
+    row.className = 'set-row';
+    const lbl = document.createElement('span');
+    lbl.textContent = BIND_LABELS[k];
+    const btn = document.createElement('button');
+    btn.textContent = rebindAction === k ? 'APPUIE SUR UNE TOUCHE...' : keyLabel(binds[k]);
+    if (rebindAction === k) btn.className = 'set-active';
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      rebindAction = rebindAction === k ? null : k;
+      buildSettings();
+    });
+    row.appendChild(lbl);
+    row.appendChild(btn);
+    settingsPanel.appendChild(row);
+  }
+  const note = document.createElement('div');
+  note.className = 'set-note';
+  note.textContent = 'Manette PS4/Xbox : stick gauche = marcher, R2 = tirer / accelerer, L2 = sprint / freiner, X = interagir, carree = braquer, triangle = carte, L1/R1 = armes, OPTIONS = pause';
+  settingsPanel.appendChild(note);
+}
+document.getElementById('btnResume').addEventListener('click', e => {
+  e.stopPropagation();
+  if (playing) renderer.domElement.requestPointerLock();
+});
+document.getElementById('btnSettings').addEventListener('click', e => {
+  e.stopPropagation();
+  if (settingsPanel) settingsPanel.style.display = settingsPanel.style.display === 'block' ? 'none' : 'block';
+  buildSettings();
+});
+function quitGame() {
+  if (window.NL_PORT && window.Neutralino && window.Neutralino.app) {
+    try { Neutralino.app.exit(); return; } catch (e) {}
+  }
+  window.close();
+  setTimeout(() => toast('Ferme la fenetre pour quitter (Alt+F4 ou Ctrl+W)', 3000), 150);
+}
+document.getElementById('btnQuit').addEventListener('click', e => { e.stopPropagation(); quitGame(); });
 document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === renderer.domElement;
   pauseScreen.style.display = (playing && !locked && !mapOpen) ? 'flex' : 'none';
@@ -851,6 +1009,11 @@ function toast(msg, dur) {
   toastT = (dur || 2600) / 1000;
 }
 function updateHUD() {
+  if (cheatMode) {
+    player.money = 999999;
+    player.health = 100;
+    for (const k of ['pistol', 'shotgun', 'smg', 'sniper', 'grenade']) player.ammo[k] = Math.max(player.ammo[k] || 0, 500);
+  }
   elMoney.textContent = player.money + ' EUR';
   let s = '';
   for (let i = 0; i < 5; i++) s += '<span class="' + (i < Math.floor(player.heat) ? 'on' : 'off') + '">*</span>';
@@ -1453,14 +1616,15 @@ function shopAmmo(w, price, amount) {
     toast('Pas assez d\'argent (' + price + ' EUR)', 1400);
   }
 }
-function buyVehicle(price, maxSp) {
+function buyVehicle(price, maxSp, modelKey, modelLen) {
   if (player.money < price) {
     failBuzz();
     toast('Pas assez d\'argent (' + price + ' EUR)', 1400);
     return;
   }
   player.money -= price;
-  spawnCar(dealDoor.sx + 10, rp(7) - 4, Math.PI / 2, 'bought', maxSp);
+  const nc = spawnCar(dealDoor.sx + 10, rp(7) - 4, Math.PI / 2, 'bought', maxSp);
+  if (modelKey) attachModel(nc, modelKey, modelLen || 4.5);
   toast('Voiture livree devant la concession !', 2200);
   jingle();
 }
@@ -1506,8 +1670,8 @@ function shopBuy(n) {
       }
     }
   } else if (activeShop === 'deal') {
-    if (n === 1) buyVehicle(5000, 42);
-    else if (n === 2) buyVehicle(3500, 34);
+    if (n === 1) buyVehicle(5000, 42, 'sport', 4.4);
+    else if (n === 2) buyVehicle(3500, 34, 'van', 4.8);
   } else if (activeShop === 'flat') {
     if (n === 1) {
       player.health = 100;
@@ -1848,14 +2012,14 @@ function updatePlayerFoot(dt) {
   if (player.freeze > 0) { player.freeze -= dt; return; }
   const f = { x: -Math.sin(camYaw), z: -Math.cos(camYaw) };
   const r = { x: -f.z, z: f.x };
-  const fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
-  const str = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+  const fwd = ((keys[binds.forward] || keys['ArrowUp']) ? 1 : 0) - ((keys[binds.back] || keys['ArrowDown']) ? 1 : 0) + pad.fwd;
+  const str = ((keys[binds.right] || keys['ArrowRight']) ? 1 : 0) - ((keys[binds.left] || keys['ArrowLeft']) ? 1 : 0) + pad.str;
   let dx = f.x * fwd + r.x * str;
   let dz = f.z * fwd + r.z * str;
   const len = Math.hypot(dx, dz);
   if (len > 0) {
     dx /= len; dz /= len;
-    const spd = 6 * (keys['ShiftLeft'] || keys['ShiftRight'] ? 1.65 : 1);
+    const spd = 6 * ((keys[binds.sprint] || keys['ShiftRight'] || pad.sprint) ? 1.65 : 1);
     player.x += dx * spd * dt;
     player.z += dz * spd * dt;
     player.heading = Math.atan2(dx, dz);
@@ -1872,14 +2036,14 @@ function updatePlayerFoot(dt) {
 // ---------- Conduite ----------
 function drivePlayerCar(dt) {
   const c = player.inCar;
-  const steer = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
-  const throttle = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+  const steer = clamp(((keys[binds.right] || keys['ArrowRight']) ? 1 : 0) - ((keys[binds.left] || keys['ArrowLeft']) ? 1 : 0) + pad.steer, -1, 1);
+  const throttle = clamp(((keys[binds.forward] || keys['ArrowUp']) ? 1 : 0) - ((keys[binds.back] || keys['ArrowDown']) ? 1 : 0) + pad.thr, -1, 1);
   const sf = clamp(c.speed / 10, -1, 1);
   c.heading -= steer * 1.7 * sf * dt;
   if (throttle > 0) c.speed = Math.min(c.maxSp, c.speed + 14 * dt);
   else if (throttle < 0) c.speed = Math.max(-c.maxSp * 0.4, c.speed - 16 * dt);
   else c.speed *= (1 - 0.7 * dt);
-  if (keys['Space']) c.speed *= (1 - 3 * dt);
+  if (keys[binds.handbrake] || pad.hand) c.speed *= (1 - 3 * dt);
   const nx = c.x + Math.sin(c.heading) * c.speed * dt;
   const nz = c.z + Math.cos(c.heading) * c.speed * dt;
   const tmp = { x: nx, z: nz, y: 0 };
@@ -1914,7 +2078,7 @@ function drivePlayerCar(dt) {
       c.speed *= 0.5;
     }
   }
-  if (Math.abs(c.speed) > 3) camYaw = angleLerp(camYaw, c.heading + Math.PI, Math.min(1, dt * 2));
+  if (Math.abs(c.speed) > 3 && Math.abs(pad.lookX) < 0.2) camYaw = angleLerp(camYaw, c.heading + Math.PI, Math.min(1, dt * 2));
   if (engGain) {
     engGain.gain.value = clamp(Math.abs(c.speed) / c.maxSp, 0, 1) * 0.05;
     engOsc.frequency.value = 60 + Math.abs(c.speed) * 7;
@@ -2103,7 +2267,7 @@ function updateHint() {
   } else if (activeShop === 'gun') {
     txt = 'ARMURERIE — [1] Pistolet 500 · [2] Pompe 1200 · [3] Mitraillette 1500 · [4] Sniper 3000 · [5] Grenades x5 800 · [6] Couteau 150 · [7] Batte 300 · [8] Munitions';
   } else if (activeShop === 'deal') {
-    txt = 'CONCESSION — [1] Sportive 5000 EUR · [2] 4x4 3500 EUR';
+    txt = 'CONCESSION — [1] Sportive GT 5000 EUR · [2] Camionnette 3500 EUR (modeles 3D reels)';
   } else if (activeShop === 'flat') {
     txt = 'APPARTEMENT — [1] Dormir (soigne et sauvegarde)';
   } else if (activeShop === 'hosp') {
@@ -2176,6 +2340,7 @@ function loop(ts) {
     elapsed += dt;
     updateDayNight(dt);
     fireCd = Math.max(0, fireCd - dt);
+    updateGamepad(dt);
     flashLight.intensity = Math.max(0, flashLight.intensity - dt * 22);
     if (!mapOpen) {
       if (player.inCar) drivePlayerCar(dt);
@@ -2186,7 +2351,7 @@ function loop(ts) {
       updateWanted(dt);
       updateShops();
       updateMission(dt);
-      if (mouseDown && WEAPONS[player.weapon].auto && !player.inCar && locked) shoot();
+      if ((mouseDown || pad.shoot) && WEAPONS[player.weapon].auto && !player.inCar && locked) shoot();
       for (const a of animated) a.fn(a.mesh, dt);
     }
     updateEffects(dt);
@@ -2204,4 +2369,6 @@ function loop(ts) {
 }
 
 loadGame();
+buildSettings();
+if (window.NL_PORT && window.Neutralino) { try { Neutralino.init(); } catch (e) {} }
 requestAnimationFrame(loop);

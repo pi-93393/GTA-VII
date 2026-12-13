@@ -38,15 +38,25 @@
     <div><b>ZQSD / WASD / Flèches</b> — se déplacer / conduire</div>
     <div><b>Souris</b> — caméra &nbsp;|&nbsp; <b>Clic gauche</b> — tirer &nbsp;|&nbsp; <b>Maj</b> — sprint &nbsp;|&nbsp; <b>Espace</b> — frein à main</div>
     <div><b>E</b> — voiture / missions / portes &nbsp;|&nbsp; <b>G</b> — braquer un passant (arme à balles) &nbsp;|&nbsp; <b>1-8</b> — changer d'arme</div>
-    <div><b>M</b> — carte interactive (clic = GPS) &nbsp;|&nbsp; <b>Échap</b> — pause</div>
+    <div><b>M</b> — carte interactive (clic = GPS) &nbsp;|&nbsp; <b>Échap</b> — pause &nbsp;|&nbsp; <b>Manette PS4/Xbox</b> — supportée</div>
   </div>
   <div id="playBtn">CLIQUER POUR JOUER</div>
 </div>
 
-<div id="pauseScreen"><h1>PAUSE</h1><p>Clique pour reprendre</p></div>
+<div id="pauseScreen">
+  <h1>PAUSE</h1>
+  <div class="pause-btns">
+    <button id="btnResume">REPRENDRE</button>
+    <button id="btnSettings">RÉGLAGES DES TOUCHES</button>
+    <button id="btnQuit">QUITTER LE JEU</button>
+  </div>
+  <div id="settingsPanel"></div>
+</div>
 <div id="stateScreen"></div>
 <div id="fade"></div>
 
+<script src="lib/neutralino.js"></script>
+<script src="/__neutralino_globals.js"></script>
 <script type="importmap">
 { "imports": { "three": "./lib/three.module.js" } }
 </script>

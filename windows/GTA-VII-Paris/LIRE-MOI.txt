@@ -15,6 +15,16 @@ INSTALLATION :
   (application non signée) : clique sur "Informations complémentaires" puis "Exécuter quand même".
 - Nécessite Windows 10/11. Aucune connexion internet requise.
 
+NOUVEAUTÉS v5 :
+- VRAIS modèles 3D : Sportive GT et Camionnette avec textures réelles,
+  achetables à la concession + 3 véhicules 3D garés dans la ville
+- MANETTE PS4/Xbox : branche-la, elle est détectée automatiquement
+  (sticks = marcher/caméra, R2 = tirer/accélérer, X = interagir, OPTIONS = pause)
+- RÉGLAGES DES TOUCHES : Échap -> Réglages, clique sur une action puis
+  appuie sur la touche de ton choix (la config est sauvegardée)
+- QUITTER : bouton "Quitter le jeu" dans le menu pause
+- Nouvelle texture d'eau réalistes pour la Seine
+
 NOUVEAUTÉS v4 :
 - BRAQUAGE de passants : approche-toi avec une arme à balles et appuie sur G
   -> tu récupères son liquide ET l'argent de son compte en banque
