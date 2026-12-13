@@ -111,6 +111,18 @@ function makeWindowTexture() {
 }
 const windowTex = makeWindowTexture();
 
+function loadTex(path, rx, ry) {
+  const t = new THREE.TextureLoader().load(path);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.set(rx, ry);
+  return t;
+}
+const facadeTex = loadTex('lib/textures/facade.jpg', 1.5, 3);
+const zincTex = loadTex('lib/textures/zinc.jpg', 3, 1);
+const asphaltTex = loadTex('lib/textures/asphalt.jpg', 90, 90);
+const pavementTex = loadTex('lib/textures/pavement.jpg', 24, 24);
+
 // ---------- Sol ----------
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(3000, 3000),
@@ -123,7 +135,7 @@ scene.add(ground);
 
 const asphalt = new THREE.Mesh(
   new THREE.PlaneGeometry((N - 1) * CELL + RW, (N - 1) * CELL + RW),
-  new THREE.MeshLambertMaterial({ color: 0x3a3e45 })
+  new THREE.MeshLambertMaterial({ color: 0xffffff, map: asphaltTex })
 );
 asphalt.rotation.x = -Math.PI / 2;
 asphalt.receiveShadow = true;
@@ -172,7 +184,7 @@ for (let bx = 0; bx < N - 1; bx++) {
   });
   parkMesh.receiveShadow = true;
   scene.add(parkMesh);
-  const walkMesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0x8f8a80 }), walks.length);
+  const walkMesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0xffffff, map: pavementTex }), walks.length);
   walks.forEach((b, i) => {
     m4.makeTranslation(b.x, 0.15, b.z);
     walkMesh.setMatrixAt(i, m4);
@@ -184,34 +196,6 @@ for (let bx = 0; bx < N - 1; bx++) {
 // ---------- Batiments (styles varies, facades detaillees) ----------
 let glassEmissive = null;
 {
-  function makeHaussmannTexture() {
-    const c = document.createElement('canvas');
-    c.width = 128; c.height = 128;
-    const g = c.getContext('2d');
-    g.fillStyle = '#e6dcc8';
-    g.fillRect(0, 0, 128, 128);
-    g.fillStyle = '#d8cdb6';
-    g.fillRect(0, 60, 128, 8);
-    g.fillRect(0, 124, 128, 4);
-    for (const wx of [14, 62, 110]) {
-      for (const wy of [10, 74]) {
-        g.fillStyle = '#3a4656';
-        g.fillRect(wx - 8, wy, 18, 38);
-        g.fillStyle = '#6d7c8e';
-        g.fillRect(wx - 6, wy + 2, 6, 16);
-        g.fillRect(wx + 2, wy + 2, 6, 16);
-        g.fillStyle = '#2c2c30';
-        g.fillRect(wx - 11, wy + 34, 24, 3);
-        g.fillRect(wx - 11, wy + 38, 3, 10);
-        g.fillRect(wx + 10, wy + 38, 3, 10);
-      }
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.repeat.set(2, 4);
-    return t;
-  }
   function makeGlassTexture() {
     const c = document.createElement('canvas');
     c.width = c.height = 64;
@@ -288,7 +272,7 @@ let glassEmissive = null;
     mesh.receiveShadow = true;
     scene.add(mesh);
   }
-  buildWalls(wallsHaus, new THREE.MeshLambertMaterial({ map: makeHaussmannTexture() }));
+  buildWalls(wallsHaus, new THREE.MeshLambertMaterial({ map: facadeTex }));
   buildWalls(wallsBrick, new THREE.MeshLambertMaterial({ map: brickTex }));
   const glassMat = new THREE.MeshLambertMaterial({ map: makeGlassTexture(), emissive: 0xffffff, emissiveMap: makeGlassTexture(), emissiveIntensity: 0 });
   glassEmissive = glassMat;
@@ -303,7 +287,7 @@ let glassEmissive = null;
   roofMesh.castShadow = true;
   scene.add(roofMesh);
   const mansardGeo = new THREE.CylinderGeometry(0.45, 1, 1, 4);
-  const mansardMesh = new THREE.InstancedMesh(mansardGeo, new THREE.MeshLambertMaterial({ color: 0x4a505a }), mansards.length);
+  const mansardMesh = new THREE.InstancedMesh(mansardGeo, new THREE.MeshLambertMaterial({ color: 0xffffff, map: zincTex }), mansards.length);
   mansards.forEach((b, i) => {
     eu.set(0, Math.PI / 4, 0);
     q.setFromEuler(eu);
@@ -695,7 +679,8 @@ const peds = [];
       mesh: g, isPed: true, dead: false, deadT: 0, phase: rand(0, 6),
       vertical: Math.random() < 0.5, line: irand(0, N - 1),
       side: Math.random() < 0.5 ? 1 : -1,
-      p: rand(-370, 370), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(1.2, 2.2)
+      p: rand(-370, 370), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(1.2, 2.2),
+      cash: irand(5, 90), bank: Math.random() < 0.45 ? irand(40, 800) : 0, robbed: false
     };
     g.userData.entity = pd;
     peds.push(pd);
@@ -744,6 +729,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'KeyE') tryInteract();
   if (e.code === 'KeyM') toggleMap();
+  if (e.code === 'KeyG') robPed();
   if (e.code === 'Digit1') digitAction(1);
   if (e.code === 'Digit2') digitAction(2);
   if (e.code === 'Digit3') digitAction(3);
@@ -927,6 +913,8 @@ function updateEffects(dt) {
 
 // ---------- Tir ----------
 function hitPed(pd) {
+  spawnCash(pd.mesh.position.x, pd.mesh.position.z, pd.cash + pd.bank);
+  pd.cash = 0; pd.bank = 0;
   pd.dead = true; pd.deadT = 12;
   pd.mesh.rotation.x = Math.PI / 2;
   crime(0.7);
@@ -943,6 +931,59 @@ function scarePeds(radius) {
     }
   }
 }
+// ---------- Butin et braquage ----------
+const pickups = [];
+function spawnCash(x, z, amount) {
+  if (amount <= 0) return;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.38), new THREE.MeshLambertMaterial({ color: 0x35d05f, emissive: 0x0d5c26 }));
+  m.position.set(x, 0.25, z);
+  m.castShadow = true;
+  scene.add(m);
+  pickups.push({ mesh: m, amount, life: 45, x, z });
+}
+function updatePickups(dt) {
+  for (let i = pickups.length - 1; i >= 0; i--) {
+    const pk = pickups[i];
+    pk.life -= dt;
+    pk.mesh.rotation.y += dt * 2.4;
+    pk.mesh.position.y = 0.25 + Math.sin(elapsed * 3 + i) * 0.08;
+    if (player.y > -1 && dist2d(player.x, player.z, pk.x, pk.z) < 1.8) {
+      player.money += pk.amount;
+      toast('+' + pk.amount + ' EUR ramasses', 1500);
+      beep(880, 0, 0.08, 0.06);
+      pk.life = 0;
+    }
+    if (pk.life <= 0) { scene.remove(pk.mesh); pickups.splice(i, 1); }
+  }
+}
+function robPed() {
+  if (!playing || deadState || mapOpen || player.inCar || player.y < -1) return;
+  const w = WEAPONS[player.weapon];
+  if (!w || w.melee || w.thrown) { toast('Arme a balles requise pour braquer !', 1600); failBuzz(); return; }
+  let best = null, bd = 3.4;
+  for (const pd of peds) {
+    if (pd.dead || pd.robbed) continue;
+    const d = dist2d(player.x, player.z, pd.mesh.position.x, pd.mesh.position.z);
+    if (d < bd) { bd = d; best = pd; }
+  }
+  if (!best) return;
+  best.robbed = true;
+  best.fleeT = 6;
+  const total = best.cash + best.bank;
+  if (total > 0) {
+    player.money += total;
+    toast('Braquage ! + ' + total + ' EUR (' + best.cash + ' liquide + ' + best.bank + ' compte en banque)', 2800);
+    jingle();
+  } else {
+    toast("Ce passant n'a rien sur lui...", 1600);
+    failBuzz();
+  }
+  best.cash = 0; best.bank = 0;
+  crime(1);
+  scarePeds(20);
+  saveGame();
+}
+
 function fireRay(sx, sy, dmg) {
   const ray = new THREE.Raycaster();
   ray.setFromCamera(new THREE.Vector2(sx, sy), camera);
@@ -1682,6 +1723,10 @@ function drawMinimap() {
     mmCtx.fillStyle = '#ff5030';
     mmCtx.beginPath(); mmCtx.arc(objMarker.position.x, objMarker.position.z, 8, 0, Math.PI * 2); mmCtx.fill();
   }
+  mmCtx.fillStyle = '#35d05f';
+  for (const pk of pickups) {
+    mmCtx.beginPath(); mmCtx.arc(pk.x, pk.z, 6, 0, Math.PI * 2); mmCtx.fill();
+  }
   mmCtx.fillStyle = '#3a6cff';
   for (const c of cops) {
     mmCtx.beginPath(); mmCtx.arc(c.x, c.z, 7, 0, Math.PI * 2); mmCtx.fill();
@@ -2083,6 +2128,12 @@ function updateHint() {
         if (dist2d(player.x, player.z, c.x, c.z) < 3.6) { txt = 'E — Monter'; break; }
       }
     }
+    if (!txt) {
+      for (const pd of peds) {
+        if (pd.dead || pd.robbed) continue;
+        if (dist2d(player.x, player.z, pd.mesh.position.x, pd.mesh.position.z) < 3.4) { txt = 'G — Braquer'; break; }
+      }
+    }
   } else {
     txt = 'E — Sortir du vehicule';
   }
@@ -2140,6 +2191,7 @@ function loop(ts) {
     }
     updateEffects(dt);
     updateGrenades(dt);
+    updatePickups(dt);
     updateCamera();
     updateHint();
     updateHUD();

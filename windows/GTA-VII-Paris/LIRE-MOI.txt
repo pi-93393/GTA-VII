@@ -15,6 +15,12 @@ INSTALLATION :
   (application non signée) : clique sur "Informations complémentaires" puis "Exécuter quand même".
 - Nécessite Windows 10/11. Aucune connexion internet requise.
 
+NOUVEAUTÉS v4 :
+- BRAQUAGE de passants : approche-toi avec une arme à balles et appuie sur G
+  -> tu récupères son liquide ET l'argent de son compte en banque
+- Si tu élimines un PNJ, son argent tombe au sol : ramasse la pile verte
+- Textures photoréalistes générées par IA : façades, asphalte, pavés, zinc des toits
+
 NOUVEAUTÉS v3 :
 - VRAIS bâtiments parisiens : façades briques/balcons/verre, toits mansardés, auvents
 - 5 intérieurs accessibles : Armurerie, Concession, Appartement, HÔPITAL et BANQUE
@@ -36,7 +42,7 @@ ZQSD / WASD / Flèches : se déplacer / conduire
 Souris : caméra        |  Clic gauche : tirer        |  Maj : sprint
 1-8 : changer d'arme (ou acheter en boutique)
 Espace : frein à main
-E : voiture / portes / missions
+E : voiture / portes / missions   |   G : braquer un passant
 M : carte interactive (clic = GPS)   |  Échap : pause
 
 Bon jeu ! 🗼🚗

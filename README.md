@@ -26,7 +26,9 @@ python3 -m http.server 8000
 - **5 bâtiments visitables** (portes encadrées lumineuses) : **Armurerie**, **Concession**, **Appartement**, **Hôpital** (soin 200 €) et **Banque** avec intérieurs meublés, éclairage intérieur correct et sol en marbre damier
 - **Système d'argent** : récompenses de missions, achats d'armes/munitions, voitures (sportive 5 000 €, 4x4 3 500 €), amendes et frais d'hôpital
 - **Sauvegarde automatique** : argent, armes, munitions et missions sauvegardés (option « Dormir » dans l'appartement)
+- **Argent des PNJ** : chaque passant possède du **liquide et un compte en banque** — braque-le avec **G** (arme à balles obligatoire) pour tout lui prendre, ou élimine-le et **ramasse le butin** qui tombe (pile verte sur la minimap)
 - **PNJ réactifs** : trafic et piétons qui **fuient paniqués** après les coups de feu, collisions voiture-voiture avec dégâts, immeubles parisiens à 4 styles de façades (balcons haussmanniens, briques, verre émissif la nuit), toits mansardés, cheminées et auvents colorés, jour/nuit avec phares automatiques et ombres dynamiques
+- **Textures photoréalistes générées par IA** : façades haussmanniennes, asphalte, pavés parisiens et zinc des toits
 - **Minimap rotative** + **carte interactive** (M) avec clic pour placer un GPS
 - **Sons** (moteur, sirène, tirs, explosions) via Web Audio
 
@@ -41,6 +43,7 @@ python3 -m http.server 8000
 | Maj | Sprint |
 | Espace | Frein à main |
 | E | Monter/sortir d'un véhicule, portes, coffre de la banque, démarrer une mission |
+| G | Braquer un passant (arme à balles) — prend son liquide ET son compte en banque |
 | M | Carte interactive (clic = GPS) |
 | Échap | Pause |
 
