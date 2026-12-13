@@ -19,12 +19,16 @@ python3 -m http.server 8000
 ## ✨ Contenu
 
 - **Ville ouverte 3D de 760 × 760 m** : grille haussmannienne, trottoirs, parcs, la Seine avec ses ponts
-- **Conduite libre** : voitures volables dans le trafic, physique arcade, frein à main, dégâts
-- **5 missions** : livraison, course contre la montre, course-poursuite, taxi, contrebande sous pression policière
-- **Police dynamique** : niveau de recherche (étoiles), poursuites, arrestations, sirènes
-- **PNJ** : trafic avec évitement et piétons qui traversent la ville
+- **Conduite libre** : voitures volables dans le trafic, physique arcade, frein à main, dégâts, explosions
+- **5 missions** : livraison, course de checkpoints, destruction d'une voiture cible, convoyage au Louvre, casse chronométré
+- **Police dynamique** : niveau de recherche (étoiles), poursuites, tirs de riposte, arrestations, sirènes
+- **Armes** : poings, pistolet, mitraillette (auto) et fusil — visée à la croix de mira, tirs raycast, munitions
+- **Bâtiments visitables** (portes cyan sur la minimap) : **Armurerie**, **Concession automobile** et **Appartement** avec intérieurs complets
+- **Système d'argent** : récompenses de missions, achats d'armes/munitions, voitures (sportive 5 000 €, 4x4 3 500 €), amendes et frais d'hôpital
+- **Sauvegarde automatique** : argent, armes, munitions et missions sauvegardés (option « Dormir » dans l'appartement)
+- **PNJ** : trafic et piétons, jour/nuit avec phares automatiques, lampadaires, ombres dynamiques
 - **Minimap rotative** + **carte interactive** (M) avec clic pour placer un GPS
-- **Cycle jour/nuit** avec phares automatiques, sons (moteur, sirène) via Web Audio
+- **Sons** (moteur, sirène, tirs, explosions) via Web Audio
 
 ## 🕹️ Commandes
 
@@ -32,9 +36,11 @@ python3 -m http.server 8000
 |---|---|
 | ZQSD / WASD / Flèches | Se déplacer / conduire |
 | Souris | Caméra |
+| Clic gauche | Tirer (arme équipée) |
+| 1 – 4 | Changer d'arme — ou acheter en boutique |
 | Maj | Sprint |
 | Espace | Frein à main |
-| E | Monter/sortir d'un véhicule, démarrer une mission |
+| E | Monter/sortir d'un véhicule, portes, démarrer une mission |
 | M | Carte interactive (clic = GPS) |
 | Échap | Pause |
 

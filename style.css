@@ -88,3 +88,17 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font
 #pauseScreen h1 { font-size: 60px; font-style: italic; font-weight: 900; }
 #pauseScreen p, #stateScreen p { color: #cfd6e4; margin-top: 10px; font-size: 18px; }
 #stateScreen h1 { font-size: 64px; font-weight: 900; font-style: italic; }
+
+#weapon { font-size: 16px; font-weight: 700; color: #e8ecf4; margin-top: 4px; }
+
+#crosshair {
+  position: absolute; top: 50%; left: 50%; width: 6px; height: 6px;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: rgba(255,255,255,.9); box-shadow: 0 0 4px #000;
+  display: none;
+}
+
+#fade {
+  position: fixed; inset: 0; background: #000; opacity: 0;
+  pointer-events: none; transition: opacity .3s; z-index: 25;
+}
