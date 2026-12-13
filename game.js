@@ -1036,7 +1036,7 @@ function updateHUD() {
   elStars.innerHTML = s;
   elHealth.style.width = Math.max(0, player.health) + '%';
   const h = Math.floor(dayT * 24), mn = Math.floor((dayT * 24 - h) * 60);
-  elClock.textContent = String(h).padStart(2, '0') + ':' + String(mn).padStart(2, '0');
+  elClock.textContent = String(h).padStart(2, '0') + ':' + String(mn).padStart(2, '0') + ' — ' + fpsShown + ' FPS';
   const spd = player.inCar ? Math.abs(player.inCar.speed) * 3.6 : 0;
   elSpeedo.style.display = player.inCar ? 'block' : 'none';
   elSpeedo.textContent = Math.round(spd) + ' km/h';
@@ -1978,10 +1978,10 @@ function drawBigMap() {
 
 // ---------- Jour / nuit ----------
 let dayT = 0.35, elapsed = 0;
-const skyDay = new THREE.Color(0x87b5e0), skyNight = new THREE.Color(0x0a1020), skyTmp = new THREE.Color();
+const skyDay = new THREE.Color(0x87b5e0), skyNight = new THREE.Color(0x223252), skyTmp = new THREE.Color();
 function updateDayNight(dt) {
   dayT = (dayT + dt / 300) % 1;
-  const daylight = clamp(Math.sin((dayT - 0.25) * Math.PI * 2) * 1.25 + 0.15, 0.03, 1);
+  const daylight = clamp(Math.sin((dayT - 0.25) * Math.PI * 2) * 1.25 + 0.15, 0.26, 1);
   sun.position.set(player.x + Math.cos((dayT - 0.25) * Math.PI * 2) * 160, 30 + daylight * 230, player.z + 80);
   sun.target.position.set(player.x, player.y, player.z);
   sun.intensity = 0.15 + daylight * 0.95;
@@ -2349,12 +2349,13 @@ function updateCamera() {
 
 // ---------- Boucle principale ----------
 let lastT = 0;
-let fpsT = 0, fpsN = 0, pxStep = 0;
+let fpsT = 0, fpsN = 0, pxStep = 0, fpsShown = 60;
 function adaptResolution(dt) {
   fpsT += dt; fpsN++;
   if (fpsT < 4) return;
   const avg = fpsN / fpsT;
   fpsT = 0; fpsN = 0;
+  fpsShown = Math.round(avg);
   if (avg < 26 && pxStep < 4) {
     pxStep++;
     pxRatio = Math.max(0.7, Math.min(devicePixelRatio || 1, 2) - pxStep * 0.3);

@@ -76,3 +76,12 @@ v5.2 — STABILITE (ecran noir apres ~20 s)
 - Toute erreur interne est desormais rattrapee : plus de blocage total.
 - Resolution adaptative automatique si le PC rame (fluidite garantie).
 - Reapparition possible au clavier (E) en plus du clic apres une mort.
+
+v5.3 — LA NUIT EST JOUABLE (cause de l'ecran noir trouvee)
+La nuit tombait 2 minutes apres le debut et etait NOIRE TOTALE (lumiere
+a 18%) : on ne voyait plus rien alors que le jeu tournait normalement.
+- Nuit desormais eclairee au clair de lune (toujours nuit, mais jouable)
+- Ciel de nuit bleu fonce au lieu de noir
+- Compteur de FPS affiche a cote de l'horloge (utile pour le diagnostic)
+Si l'ecran redevient sombre, c'est juste la nuit : l'horloge du HUD
+affiche l'heure et les FPS.
