@@ -74,5 +74,5 @@ v5.2 — STABILITE (ecran noir apres ~20 s)
 - Le processeur graphique qui lache causait un ecran noir definitif :
   le jeu affiche maintenant un message et se relance en un clic.
 - Toute erreur interne est desormais rattrapee : plus de blocage total.
-- Resolution adaptative automatique si le PC rame (fluidite garantied).
+- Resolution adaptative automatique si le PC rame (fluidite garantie).
 - Reapparition possible au clavier (E) en plus du clic apres une mort.
