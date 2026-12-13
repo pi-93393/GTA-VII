@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTA VII — Paris</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game"></div>
+
+<div id="hud">
+  <div id="topright">
+    <div id="money">€0</div>
+    <div id="stars"></div>
+    <div id="healthwrap"><div id="health"></div></div>
+    <div id="clock">08:00</div>
+  </div>
+  <div id="speedo">0 km/h</div>
+  <div id="missionText"></div>
+  <div id="toast"></div>
+  <div id="hint"></div>
+  <canvas id="minimap" width="220" height="220"></canvas>
+</div>
+
+<div id="bigmapWrap">
+  <canvas id="bigmap" width="680" height="680"></canvas>
+  <p>Clique sur la carte pour placer un GPS — [M] pour fermer</p>
+</div>
+
+<div id="startScreen">
+  <h1>GTA&nbsp;VII</h1>
+  <h2>PARIS</h2>
+  <p class="tagline">Bienvenue dans la ville lumière. Fais-en ce que tu veux…<br>mais attention à la police.</p>
+  <div class="controls">
+    <div><b>ZQSD / WASD / Flèches</b> — se déplacer / conduire</div>
+    <div><b>Souris</b> — caméra &nbsp;|&nbsp; <b>Maj</b> — sprint &nbsp;|&nbsp; <b>Espace</b> — frein à main</div>
+    <div><b>E</b> — monter dans une voiture / démarrer une mission</div>
+    <div><b>M</b> — carte interactive (clic = GPS) &nbsp;|&nbsp; <b>Échap</b> — pause</div>
+  </div>
+  <div id="playBtn">CLIQUER POUR JOUER</div>
+</div>
+
+<div id="pauseScreen"><h1>PAUSE</h1><p>Clique pour reprendre</p></div>
+<div id="stateScreen"></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

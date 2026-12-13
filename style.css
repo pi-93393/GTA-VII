@@ -1,0 +1,90 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Segoe UI', Arial, sans-serif; }
+#game canvas { display: block; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+
+#topright {
+  position: absolute; top: 14px; right: 16px; text-align: right;
+  color: #fff; text-shadow: 0 2px 4px #000;
+}
+#money { font-size: 30px; font-weight: 800; font-style: italic; color: #7fe08a; }
+#stars { font-size: 22px; letter-spacing: 2px; color: #ffd94d; }
+#stars .off { color: rgba(255,255,255,.18); }
+#healthwrap {
+  width: 180px; height: 12px; background: rgba(0,0,0,.55);
+  border: 1px solid rgba(255,255,255,.35); border-radius: 6px; margin: 6px 0 0 auto; overflow: hidden;
+}
+#health { height: 100%; width: 100%; background: linear-gradient(90deg,#e04141,#ff7b6b); transition: width .2s; }
+#clock { font-size: 15px; color: #cfd6e4; margin-top: 4px; }
+
+#speedo {
+  position: absolute; bottom: 18px; right: 20px; color: #fff; font-size: 24px; font-weight: 800;
+  font-style: italic; text-shadow: 0 2px 6px #000; display: none;
+}
+
+#minimap {
+  position: absolute; left: 18px; bottom: 18px;
+  border-radius: 50%; border: 3px solid rgba(255,255,255,.75);
+  box-shadow: 0 4px 18px rgba(0,0,0,.6); background: #20242b;
+}
+
+#missionText {
+  position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+  color: #ffe9a8; font-size: 17px; font-weight: 600; text-shadow: 0 2px 5px #000;
+  background: rgba(0,0,0,.45); padding: 8px 18px; border-radius: 8px; max-width: 640px;
+  text-align: center; display: none;
+}
+
+#toast {
+  position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
+  color: #fff; font-size: 30px; font-weight: 900; font-style: italic;
+  text-shadow: 0 3px 8px #000; opacity: 0; transition: opacity .3s; text-align: center;
+  white-space: pre-line;
+}
+
+#hint {
+  position: absolute; bottom: 110px; left: 50%; transform: translateX(-50%);
+  color: #fff; font-size: 16px; font-weight: 700; text-shadow: 0 2px 4px #000;
+  background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.25);
+  padding: 6px 14px; border-radius: 6px; display: none;
+}
+
+#bigmapWrap {
+  position: fixed; inset: 0; z-index: 20; display: none;
+  background: rgba(5,8,14,.88); text-align: center; padding-top: 3vh;
+}
+#bigmap {
+  border: 2px solid rgba(255,255,255,.4); border-radius: 10px;
+  box-shadow: 0 10px 50px #000; cursor: crosshair; max-width: 92vmin; max-height: 82vmin;
+}
+#bigmapWrap p { color: #cfd6e4; margin-top: 8px; font-size: 14px; }
+
+#startScreen, #pauseScreen, #stateScreen {
+  position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  background: radial-gradient(ellipse at center, #1a2030 0%, #05070d 80%); color: #fff;
+}
+#pauseScreen, #stateScreen { display: none; background: rgba(5,8,14,.82); cursor: pointer; }
+#startScreen h1 {
+  font-size: 90px; font-weight: 900; font-style: italic; letter-spacing: 4px;
+  background: linear-gradient(180deg,#fff,#ffd94d 70%,#e08b2d); -webkit-background-clip: text;
+  background-clip: text; color: transparent; line-height: .95;
+}
+#startScreen h2 {
+  font-size: 44px; font-weight: 900; font-style: italic; letter-spacing: 14px; color: #7fb2ff; margin-top: 4px;
+}
+#startScreen .tagline { margin: 22px 0; color: #cfd6e4; font-size: 17px; line-height: 1.6; }
+#startScreen .controls {
+  color: #aeb8cc; font-size: 15px; line-height: 2; background: rgba(255,255,255,.05);
+  padding: 16px 30px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12);
+}
+#playBtn {
+  margin-top: 30px; font-size: 22px; font-weight: 800; letter-spacing: 2px; color: #0a0d14;
+  background: linear-gradient(90deg,#ffd94d,#ff9a3d); padding: 14px 44px; border-radius: 40px;
+  cursor: pointer; animation: pulse 1.6s infinite;
+}
+@keyframes pulse { 50% { transform: scale(1.06); } }
+#pauseScreen h1 { font-size: 60px; font-style: italic; font-weight: 900; }
+#pauseScreen p, #stateScreen p { color: #cfd6e4; margin-top: 10px; font-size: 18px; }
+#stateScreen h1 { font-size: 64px; font-weight: 900; font-style: italic; }
