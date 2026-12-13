@@ -1,0 +1,87 @@
+GTA VII — PARIS (version Windows)
+=================================
+
+INSTALLATION :
+1. Télécharge les DEUX fichiers de ce dossier :
+   - GTA-VII-Paris-win_x64.exe
+   - resources.neu
+2. Mets-les ensemble dans un même dossier sur ton PC (ex. Bureau\GTA-VII-Paris)
+3. Double-clique sur GTA-VII-Paris-win_x64.exe → le jeu se lance dans sa propre fenêtre !
+   (Tu peux créer un raccourci vers l'exe pour l'épingler à la barre des tâches.)
+
+⚠ IMPORTANT :
+- Garde les deux fichiers TOUJOURS dans le même dossier.
+- Windows SmartScreen peut afficher "Windows a protégé votre ordinateur"
+  (application non signée) : clique sur "Informations complémentaires" puis "Exécuter quand même".
+- Nécessite Windows 10/11. Aucune connexion internet requise.
+
+NOUVEAUTÉS v5 :
+- VRAIS modèles 3D : Sportive GT et Camionnette avec textures réelles,
+  achetables à la concession + 3 véhicules 3D garés dans la ville
+- MANETTE PS4/Xbox : branche-la, elle est détectée automatiquement
+  (sticks = marcher/caméra, R2 = tirer/accélérer, X = interagir, OPTIONS = pause)
+- RÉGLAGES DES TOUCHES : Échap -> Réglages, clique sur une action puis
+  appuie sur la touche de ton choix (la config est sauvegardée)
+- QUITTER : bouton "Quitter le jeu" dans le menu pause
+- Nouvelle texture d'eau réalistes pour la Seine
+
+NOUVEAUTÉS v4 :
+- BRAQUAGE de passants : approche-toi avec une arme à balles et appuie sur G
+  -> tu récupères son liquide ET l'argent de son compte en banque
+- Si tu élimines un PNJ, son argent tombe au sol : ramasse la pile verte
+- Textures photoréalistes générées par IA : façades, asphalte, pavés, zinc des toits
+
+NOUVEAUTÉS v3 :
+- VRAIS bâtiments parisiens : façades briques/balcons/verre, toits mansardés, auvents
+- 5 intérieurs accessibles : Armurerie, Concession, Appartement, HÔPITAL et BANQUE
+- Braquage de la Banque de France : nouvelle mission (coffre + fuite)
+- 8 armes : poings, couteau, batte, pistolet, fusil à pompe, mitraillette, sniper, GRENADES
+- GPS automatique de mission avec distance en temps réel
+- Caméra qui ne traverse plus les murs, éclairage intérieur corrigé
+- Piétons qui paniquent, collisions entre voitures
+
+NOUVEAUTÉS v2 :
+- Contrôles corrigés (clavier ET souris)
+- Armes : pistolet, mitraillette, fusil (clic gauche pour tirer)
+- Bâtiments visitables : Armurerie, Concession, Appartement (portes cyan)
+- Argent : missions récompensées, achats d'armes et de voitures
+- Sauvegarde automatique de ta progression
+
+CONTRÔLES :
+ZQSD / WASD / Flèches : se déplacer / conduire
+Souris : caméra        |  Clic gauche : tirer        |  Maj : sprint
+1-8 : changer d'arme (ou acheter en boutique)
+Espace : frein à main
+E : voiture / portes / missions   |   G : braquer un passant
+M : carte interactive (clic = GPS)   |  Échap : pause
+
+Bon jeu ! 🗼🚗
+
+v5.1 — CORRECTIF DEMARRAGE (important)
+Le bouton "Cliquer pour jouer" ne faisait rien : un fichier utilitaire
+(utils/BufferGeometryUtils.js) requis par le chargeur de modeles 3D etait
+absent, ce qui faisait echouer tout le script du jeu silencieusement.
+Ce fichier est maintenant inclus dans l'exe. Relance GTA-VII-Paris-win_x64.exe,
+le jeu doit demarrer normalement.
+
+DEPANNAGE : je vois la page orange "Neutralinojs" au lieu du jeu
+Cette page s'affiche quand l'exe ne trouve pas resources.neu dans le
+MEME dossier que lui. Verifie que les deux fichiers sont cotes a cote.
+Le plus simple : telecharge GTA-VII-Paris.zip (tout est dedans),
+clic droit -> "Extraire tout", puis double-clique sur l'exe.
+
+v5.2 — STABILITE (ecran noir apres ~20 s)
+- Le processeur graphique qui lache causait un ecran noir definitif :
+  le jeu affiche maintenant un message et se relance en un clic.
+- Toute erreur interne est desormais rattrapee : plus de blocage total.
+- Resolution adaptative automatique si le PC rame (fluidite garantie).
+- Reapparition possible au clavier (E) en plus du clic apres une mort.
+
+v5.3 — LA NUIT EST JOUABLE (cause de l'ecran noir trouvee)
+La nuit tombait 2 minutes apres le debut et etait NOIRE TOTALE (lumiere
+a 18%) : on ne voyait plus rien alors que le jeu tournait normalement.
+- Nuit desormais eclairee au clair de lune (toujours nuit, mais jouable)
+- Ciel de nuit bleu fonce au lieu de noir
+- Compteur de FPS affiche a cote de l'horloge (utile pour le diagnostic)
+Si l'ecran redevient sombre, c'est juste la nuit : l'horloge du HUD
+affiche l'heure et les FPS.
