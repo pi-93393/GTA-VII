@@ -1,0 +1,24 @@
+GTA VII — PARIS (version Windows)
+=================================
+
+INSTALLATION :
+1. Télécharge les DEUX fichiers de ce dossier :
+   - GTA-VII-Paris-win_x64.exe
+   - resources.neu
+2. Mets-les ensemble dans un même dossier sur ton PC (ex. Bureau\GTA-VII-Paris)
+3. Double-clique sur GTA-VII-Paris-win_x64.exe → le jeu se lance dans sa propre fenêtre !
+   (Tu peux créer un raccourci vers l'exe pour l'épingler à la barre des tâches.)
+
+⚠ IMPORTANT :
+- Garde les deux fichiers TOUJOURS dans le même dossier.
+- Windows SmartScreen peut afficher "Windows a protégé votre ordinateur"
+  (application non signée) : clique sur "Informations complémentaires" puis "Exécuter quand même".
+- Nécessite Windows 10/11. Aucune connexion internet requise.
+
+CONTRÔLES :
+ZQSD / WASD / Flèches : se déplacer / conduire
+Souris : caméra        |  Maj : sprint   |  Espace : frein à main
+E : monter dans une voiture / démarrer une mission
+M : carte interactive (clic = GPS)   |  Échap : pause
+
+Bon jeu ! 🗼🚗
